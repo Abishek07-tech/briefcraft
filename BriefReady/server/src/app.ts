@@ -10,7 +10,7 @@ import translationRoutes from './routes/translation.routes';
 
 const app = express();
 
-const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
 
 app.use(helmet());
 app.use(

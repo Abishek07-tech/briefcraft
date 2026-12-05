@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Card, Icon } from '../components/common/UI';
 import { useToast } from '../context/ToastContext';
@@ -12,17 +12,25 @@ export function CreateBriefPage() {
   const [originalText, setOriginalText] = useState('');
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const submittingRef = useRef(false);
   const { showToast } = useToast();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+
     if (!title.trim() || !originalText.trim()) {
-      showToast('Project title and client request are required.', 'error');
+      const msg = 'Project title and client request are required.';
+      setErrorMsg(msg);
+      showToast(msg, 'error');
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
+    setErrorMsg(null);
     try {
       const project = await createProject({
         title: title.trim(),
@@ -33,11 +41,11 @@ export function CreateBriefPage() {
       showToast('AI analysis complete!', 'success');
       navigate(`/briefs/${project._id}/analysis`);
     } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : 'Failed to analyze request',
-        'error'
-      );
+      const msg = err instanceof Error ? err.message : 'Failed to analyze request';
+      setErrorMsg(msg);
+      showToast(msg, 'error');
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -108,6 +116,12 @@ export function CreateBriefPage() {
               className="w-full rounded-lg border border-outline-subtle bg-surface-card px-3.5 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none"
             />
           </label>
+
+          {errorMsg && (
+            <div className="p-3 rounded-lg bg-danger-container text-on-danger-container text-xs font-medium">
+              {errorMsg}
+            </div>
+          )}
 
           <div className="flex items-center justify-end gap-3 pt-2">
             <Button type="submit" disabled={submitting}>
