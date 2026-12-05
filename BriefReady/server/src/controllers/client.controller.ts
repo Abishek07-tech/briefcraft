@@ -73,3 +73,27 @@ export async function getPublicProjectByTokenHandler(
     next(error);
   }
 }
+
+export async function submitPublicClientReviewHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const { answers, requirementDecisions } = req.body as {
+      answers?: { pointId: string; question: string; answerText: string }[];
+      requirementDecisions?: clientService.RequirementDecisionInput[];
+    };
+    const result = await clientService.submitPublicClientReview(
+      req.params.token as string,
+      answers ?? [],
+      requirementDecisions ?? []
+    );
+    res.status(200).json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+}

@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import * as projectService from '../services/project.service';
+import * as riskService from '../services/risk.service';
 
 export async function createProjectHandler(
   req: Request,
@@ -119,6 +120,63 @@ export async function revokeShareTokenHandler(
     res.status(200).json({
       success: true,
       message: 'Share token revoked successfully',
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function generateRisksHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const risks = await riskService.generateWrongGuessRisks(req.params.id as string);
+    res.status(200).json({
+      success: true,
+      data: risks,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateRiskStatusHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const { resolutionStatus } = req.body as { resolutionStatus: 'Open' | 'Resolved' };
+    const risks = await riskService.updateRiskResolution(
+      req.params.id as string,
+      req.params.riskId as string,
+      resolutionStatus
+    );
+    res.status(200).json({
+      success: true,
+      data: risks,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function reviseRequirementHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const project = await projectService.reviseRequirement(
+      req.params.id as string,
+      req.params.pointId as string,
+      req.body
+    );
+    res.status(200).json({
+      success: true,
+      data: project,
     });
   } catch (error) {
     next(error);

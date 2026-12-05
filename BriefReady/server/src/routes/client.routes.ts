@@ -4,6 +4,7 @@ import {
   getProjectQuestionsHandler,
   getPublicProjectByTokenHandler,
   submitClientAnswerHandler,
+  submitPublicClientReviewHandler,
 } from '../controllers/client.controller';
 import { validateRequest } from '../middleware/validate.middleware';
 import {
@@ -36,6 +37,12 @@ router.get(
   '/public/:token',
   validateRequest({ params: ShareTokenParamSchema }),
   getPublicProjectByTokenHandler
+);
+
+router.post(
+  '/public/:token/approve',
+  validateRequest({ params: ShareTokenParamSchema }),
+  submitPublicClientReviewHandler
 );
 
 export default router;

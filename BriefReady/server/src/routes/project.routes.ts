@@ -3,10 +3,13 @@ import {
   createProjectHandler,
   createShareTokenHandler,
   deleteProjectHandler,
+  generateRisksHandler,
   getProjectByIdHandler,
   getProjectsHandler,
+  reviseRequirementHandler,
   revokeShareTokenHandler,
   updateProjectBriefHandler,
+  updateRiskStatusHandler,
 } from '../controllers/project.controller';
 import { validateRequest } from '../middleware/validate.middleware';
 import {
@@ -58,6 +61,22 @@ router.delete(
   '/:id/share-token',
   validateRequest({ params: ProjectIdParamSchema }),
   revokeShareTokenHandler
+);
+
+router.post(
+  '/:id/risks/generate',
+  validateRequest({ params: ProjectIdParamSchema }),
+  generateRisksHandler
+);
+
+router.patch(
+  '/:id/risks/:riskId',
+  updateRiskStatusHandler
+);
+
+router.patch(
+  '/:id/requirements/:pointId',
+  reviseRequirementHandler
 );
 
 export default router;

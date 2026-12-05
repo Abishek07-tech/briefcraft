@@ -200,6 +200,13 @@ export async function createProjectShareToken(id: string): Promise<{
   project.shareTokenExpiresAt = expiresAt;
   project.shareTokenRevoked = false;
   project.status = 'shared';
+  project.reviewStatus = 'Awaiting Review';
+  project.activityLog.push({
+    eventType: 'SHARE_LINK_CREATED',
+    actor: 'Freelancer',
+    details: 'Generated secure client review link.',
+    timestamp: new Date(),
+  });
   await project.save();
 
   return { rawToken, expiresAt };
@@ -212,6 +219,43 @@ export async function revokeProjectShareToken(id: string): Promise<void> {
   }
 
   project.shareTokenRevoked = true;
+  project.activityLog.push({
+    eventType: 'SHARE_LINK_REVOKED',
+    actor: 'Freelancer',
+    details: 'Revoked client review link.',
+    timestamp: new Date(),
+  });
   await project.save();
+}
+
+export async function reviseRequirement(
+  projectId: string,
+  pointId: string,
+  updates: { topic?: string; note?: string }
+): Promise<IProject> {
+  const project = await Project.findById(projectId);
+  if (!project) {
+    throw new AppError('Project not found', 404, 'PROJECT_NOT_FOUND');
+  }
+
+  const pt = project.analysis?.points?.find((p) => p.pointId === pointId);
+  if (!pt) {
+    throw new AppError('Requirement not found', 404, 'REQUIREMENT_NOT_FOUND');
+  }
+
+  if (updates.topic !== undefined) pt.topic = updates.topic.trim();
+  if (updates.note !== undefined) pt.note = updates.note.trim();
+  pt.version = (pt.version ?? 1) + 1;
+  pt.clientStatus = 'Pending';
+  pt.confirmedAt = null;
+
+  project.activityLog.push({
+    eventType: 'REQUIREMENT_REVISED',
+    actor: 'Freelancer',
+    details: `Revised requirement "${pt.topic}" (v${pt.version}).`,
+    timestamp: new Date(),
+  });
+  await project.save();
+  return project;
 }
 

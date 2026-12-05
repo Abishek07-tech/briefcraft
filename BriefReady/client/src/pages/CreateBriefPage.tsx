@@ -1,0 +1,126 @@
+import { FormEvent, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button, Card, Icon } from '../components/common/UI';
+import { useToast } from '../context/ToastContext';
+import { createProject } from '../services/api';
+
+const SAMPLE_REQUEST =
+  'I need a modern, fast e-commerce website for my boutique bakery where customers can browse cakes, customize orders, and pay online. Need it launched ASAP.';
+
+export function CreateBriefPage() {
+  const [title, setTitle] = useState('');
+  const [originalText, setOriginalText] = useState('');
+  const [description, setDescription] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || !originalText.trim()) {
+      showToast('Project title and client request are required.', 'error');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const project = await createProject({
+        title: title.trim(),
+        originalText: originalText.trim(),
+        description: description.trim(),
+        runAnalysis: true,
+      });
+      showToast('AI analysis complete!', 'success');
+      navigate(`/briefs/${project._id}/analysis`);
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Failed to analyze request',
+        'error'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-6">
+      <div>
+        <h1 className="font-headline text-2xl font-bold text-text-main">
+          Create New Brief
+        </h1>
+        <p className="text-sm text-text-secondary">
+          Paste the raw client email, Slack message, or notes. Gemini AI will
+          extract confirmed, unclear, and missing requirements with exact quotes.
+        </p>
+      </div>
+
+      <Card>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-semibold text-text-main">
+              Project title
+            </span>
+            <input
+              type="text"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Boutique Bakery E-Commerce"
+              className="w-full rounded-lg border border-outline-subtle bg-surface-card px-3.5 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-text-main">
+                Original client request
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!title) setTitle('Boutique Bakery Website');
+                  setOriginalText(SAMPLE_REQUEST);
+                }}
+                className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+              >
+                Load sample request
+              </button>
+            </div>
+            <textarea
+              required
+              rows={7}
+              value={originalText}
+              onChange={(e) => setOriginalText(e.target.value)}
+              placeholder="Paste the exact client message here..."
+              className="w-full rounded-lg border border-outline-subtle bg-surface-card px-3.5 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-semibold text-text-main">
+              Internal notes (optional)
+            </span>
+            <input
+              type="text"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Client context or budget range"
+              className="w-full rounded-lg border border-outline-subtle bg-surface-card px-3.5 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none"
+            />
+          </label>
+
+          <div className="flex items-center justify-end gap-3 pt-2">
+            <Button type="submit" disabled={submitting}>
+              <Icon
+                name={submitting ? 'progress_activity' : 'auto_awesome'}
+                className={`text-base ${submitting ? 'animate-spin' : ''}`}
+              />
+              <span>{submitting ? 'Analyzing Request...' : 'Analyze Request'}</span>
+            </Button>
+          </div>
+        </form>
+      </Card>
+    </div>
+  );
+}
+

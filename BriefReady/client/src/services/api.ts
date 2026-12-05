@@ -1,17 +1,191 @@
+import {
+  ClarificationQuestion,
+  ClientAnswer,
+  Project,
+  PublicProjectView,
+  RiskItem,
+} from '../types/brief';
+
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
 
-export interface HealthResponse {
-  status: string;
-  message: string;
-  timestamp: string;
-}
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options?.headers ?? {}),
+    },
+    ...options,
+  });
 
-export async function checkHealth(): Promise<HealthResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/health`);
+  const payload = (await response.json().catch(() => ({}))) as {
+    success?: boolean;
+    message?: string;
+    data?: T;
+    pagination?: unknown;
+  };
+
   if (!response.ok) {
-    throw new Error(`Health check failed with status ${response.status}`);
+    throw new Error(
+      payload.message || `Request failed with status ${response.status}`
+    );
   }
-  return response.json() as Promise<HealthResponse>;
+
+  return (payload.data !== undefined ? payload.data : payload) as T;
 }
 
+export async function checkHealth() {
+  return request<{ status: string; message: string; timestamp: string }>(
+    '/api/health'
+  );
+}
+
+export async function analyzeText(originalText: string) {
+  return request<{ analysis: unknown; prioritisedQuestions: unknown[] }>(
+    '/api/analysis',
+    {
+      method: 'POST',
+      body: JSON.stringify({ originalText }),
+    }
+  );
+}
+
+export async function createProject(input: {
+  title: string;
+  originalText: string;
+  description?: string;
+  runAnalysis?: boolean;
+}): Promise<Project> {
+  return request<Project>('/api/projects', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function getProjects(params?: {
+  page?: number;
+  limit?: number;
+  sortBy?: 'createdAt' | 'updatedAt' | 'title';
+  order?: 'asc' | 'desc';
+}): Promise<Project[]> {
+  const qs = new URLSearchParams();
+  if (params?.page) qs.set('page', String(params.page));
+  if (params?.limit) qs.set('limit', String(params.limit));
+  if (params?.sortBy) qs.set('sortBy', params.sortBy);
+  if (params?.order) qs.set('order', params.order);
+  const query = qs.toString();
+  return request<Project[]>(`/api/projects${query ? `?${query}` : ''}`);
+}
+
+export async function getProjectById(id: string): Promise<Project> {
+  return request<Project>(`/api/projects/${id}`);
+}
+
+export async function updateProjectBrief(
+  id: string,
+  input: { content?: string; checklist?: string[] }
+): Promise<Project> {
+  return request<Project>(`/api/projects/${id}/brief`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function deleteProject(id: string): Promise<void> {
+  await request<unknown>(`/api/projects/${id}`, { method: 'DELETE' });
+}
+
+export async function createShareToken(
+  id: string
+): Promise<{ shareToken: string; expiresAt: string }> {
+  return request<{ shareToken: string; expiresAt: string }>(
+    `/api/projects/${id}/share-token`,
+    { method: 'POST' }
+  );
+}
+
+export async function revokeShareToken(id: string): Promise<void> {
+  await request<unknown>(`/api/projects/${id}/share-token`, {
+    method: 'DELETE',
+  });
+}
+
+export async function getProjectQuestions(
+  id: string
+): Promise<ClarificationQuestion[]> {
+  return request<ClarificationQuestion[]>(
+    `/api/client/projects/${id}/questions`
+  );
+}
+
+export async function getClientAnswers(id: string): Promise<ClientAnswer[]> {
+  return request<ClientAnswer[]>(`/api/client/projects/${id}/answers`);
+}
+
+export async function submitClientAnswer(
+  id: string,
+  input: {
+    pointId: string;
+    question: string;
+    quote?: string;
+    status: 'Confirmed' | 'Answered';
+    answerText: string;
+  }
+): Promise<ClientAnswer> {
+  return request<ClientAnswer>(`/api/client/projects/${id}/answers`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function getPublicProjectByToken(
+  token: string
+): Promise<PublicProjectView> {
+  return request<PublicProjectView>(`/api/client/public/${token}`);
+}
+
+export async function submitPublicClientReview(
+  token: string,
+  answers: { pointId: string; question: string; answerText: string }[],
+  requirementDecisions: {
+    pointId: string;
+    decision: 'Confirmed' | 'Changes Requested' | 'Rejected';
+    comment?: string;
+  }[] = []
+): Promise<{ status: string; reviewStatus: string }> {
+  return request<{ status: string; reviewStatus: string }>(
+    `/api/client/public/${token}/approve`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ answers, requirementDecisions }),
+    }
+  );
+}
+
+export async function generateProjectRisks(id: string): Promise<RiskItem[]> {
+  return request<RiskItem[]>(`/api/projects/${id}/risks/generate`, {
+    method: 'POST',
+  });
+}
+
+export async function updateRiskStatus(
+  id: string,
+  riskId: string,
+  resolutionStatus: 'Open' | 'Resolved'
+): Promise<RiskItem[]> {
+  return request<RiskItem[]>(`/api/projects/${id}/risks/${riskId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ resolutionStatus }),
+  });
+}
+
+export async function reviseRequirement(
+  id: string,
+  pointId: string,
+  updates: { topic?: string; note?: string }
+): Promise<Project> {
+  return request<Project>(`/api/projects/${id}/requirements/${pointId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(updates),
+  });
+}
