@@ -38,12 +38,21 @@ export function UserProfilePage() {
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-text-main">Role</span>
-            <input
-              type="text"
+            <select
               value={role}
               onChange={(e) => setRole(e.target.value)}
               className="w-full rounded-lg border border-outline-subtle bg-surface-card px-3.5 py-2.5 text-sm focus:border-primary focus:outline-none"
-            />
+            >
+              <option value="Freelancer">Freelancer</option>
+              <option value="Agency Lead">Agency Lead</option>
+              <option value="Product Designer">Product Designer</option>
+              <option value="Full-Stack Developer">Full-Stack Developer</option>
+              <option value="Frontend Developer">Frontend Developer</option>
+              <option value="Backend Developer">Backend Developer</option>
+              <option value="UI/UX Designer">UI/UX Designer</option>
+              <option value="Project Manager">Project Manager</option>
+              <option value="Consultant">Consultant</option>
+            </select>
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-text-main">Studio / Company</span>
