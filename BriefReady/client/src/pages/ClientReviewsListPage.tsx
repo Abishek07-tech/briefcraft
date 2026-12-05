@@ -1,18 +1,33 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Card, EmptyState, LoadingState } from '../components/common/UI';
+import { Badge, Button, Card, EmptyState, Icon, LoadingState } from '../components/common/UI';
 import { getProjects } from '../services/api';
 import { Project } from '../types/brief';
 
 export function ClientReviewsListPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = () => {
+    setLoading(true);
+    setError(null);
+    getProjects({ limit: 50 })
+      .then((all) =>
+        setProjects(
+          (Array.isArray(all) ? all : []).filter(
+            (p) => p.status === 'shared' || p.status === 'confirmed'
+          )
+        )
+      )
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : 'Failed to load reviews')
+      )
+      .finally(() => setLoading(false));
+  };
 
   useEffect(() => {
-    getProjects({ limit: 50 })
-      .then((all) => setProjects(all.filter((p) => p.status === 'shared' || p.status === 'confirmed')))
-      .catch(() => setProjects([]))
-      .finally(() => setLoading(false));
+    load();
   }, []);
 
   return (
@@ -26,6 +41,18 @@ export function ClientReviewsListPage() {
 
       {loading ? (
         <LoadingState label="Loading client reviews..." />
+      ) : error ? (
+        <EmptyState
+          icon="cloud_off"
+          title="Could not load client reviews"
+          description={error}
+          action={
+            <Button type="button" onClick={load}>
+              <Icon name="refresh" className="text-base" />
+              <span>Retry</span>
+            </Button>
+          }
+        />
       ) : projects.length === 0 ? (
         <EmptyState
           icon="fact_check"

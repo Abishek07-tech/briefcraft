@@ -8,13 +8,17 @@ import { Project } from '../types/brief';
 export function SavedBriefsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const { showToast } = useToast();
 
   const load = () => {
     setLoading(true);
+    setError(null);
     getProjects({ limit: 50 })
-      .then(setProjects)
-      .catch(() => setProjects([]))
+      .then((data) => setProjects(Array.isArray(data) ? data : []))
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : 'Failed to load briefs')
+      )
       .finally(() => setLoading(false));
   };
 
@@ -53,6 +57,18 @@ export function SavedBriefsPage() {
 
       {loading ? (
         <LoadingState label="Loading saved briefs..." />
+      ) : error ? (
+        <EmptyState
+          icon="cloud_off"
+          title="Could not load saved briefs"
+          description={error}
+          action={
+            <Button type="button" onClick={load}>
+              <Icon name="refresh" className="text-base" />
+              <span>Retry</span>
+            </Button>
+          }
+        />
       ) : projects.length === 0 ? (
         <EmptyState
           icon="folder_open"
