@@ -9,6 +9,9 @@ export interface IClientAnswer extends Document {
   quote: string;
   status: ClientAnswerStatus;
   answerText: string;
+  originalLanguage?: string;
+  translatedAnswerText?: string;
+  translatedLanguage?: string;
   answeredAt: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -44,6 +47,21 @@ const ClientAnswerSchema = new Schema<IClientAnswer>(
     answerText: {
       type: String,
       required: [true, 'Client answer is required'],
+      trim: true,
+    },
+    originalLanguage: {
+      type: String,
+      default: 'en',
+      trim: true,
+    },
+    translatedAnswerText: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    translatedLanguage: {
+      type: String,
+      default: '',
       trim: true,
     },
     answeredAt: {

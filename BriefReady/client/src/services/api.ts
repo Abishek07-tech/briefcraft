@@ -189,3 +189,57 @@ export async function reviseRequirement(
     body: JSON.stringify(updates),
   });
 }
+
+export interface SupportedLanguage {
+  code: string;
+  name: string;
+  nativeName: string;
+}
+
+export interface TranslationResult {
+  detectedSourceLanguage: string;
+  targetLanguage: string;
+  originalText: string;
+  translatedText: string;
+}
+
+export async function getSupportedLanguages(): Promise<SupportedLanguage[]> {
+  return request<SupportedLanguage[]>('/api/translations/languages');
+}
+
+export async function translateText(input: {
+  text: string;
+  targetLanguage: string;
+  sourceLanguage?: string;
+}): Promise<TranslationResult> {
+  return request<TranslationResult>('/api/translations/translate', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updateProjectLanguages(
+  id: string,
+  input: { freelancerLanguage?: string; clientLanguage?: string }
+): Promise<{ freelancerLanguage: string; clientLanguage: string }> {
+  return request<{ freelancerLanguage: string; clientLanguage: string }>(
+    `/api/translations/projects/${id}/languages`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    }
+  );
+}
+
+export async function translateProjectBrief(
+  id: string,
+  targetLanguage: string
+): Promise<TranslationResult> {
+  return request<TranslationResult>(
+    `/api/translations/projects/${id}/translate-brief`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ targetLanguage }),
+    }
+  );
+}

@@ -71,6 +71,12 @@ export interface IProjectBrief {
   updatedAt: Date | null;
 }
 
+export interface IBriefTranslation {
+  language: string;
+  content: string;
+  updatedAt: Date;
+}
+
 export interface IProject extends Document {
   title: string;
   originalText: string;
@@ -81,6 +87,9 @@ export interface IProject extends Document {
   risks: IRiskItem[];
   reviewStatus: ReviewStatus;
   activityLog: IActivityEvent[];
+  freelancerLanguage: string;
+  clientLanguage: string;
+  briefTranslations: IBriefTranslation[];
   shareToken?: string;
   shareTokenExpiresAt?: Date | null;
   shareTokenRevoked?: boolean;
@@ -215,6 +224,18 @@ const ProjectSchema = new Schema<IProject>(
       default: 'Awaiting Review',
     },
     activityLog: { type: [ActivityEventSchema], default: [] },
+    freelancerLanguage: { type: String, default: 'en', trim: true },
+    clientLanguage: { type: String, default: 'en', trim: true },
+    briefTranslations: {
+      type: [
+        {
+          language: { type: String, required: true },
+          content: { type: String, required: true },
+          updatedAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
     shareToken: {
       type: String,
       unique: true,

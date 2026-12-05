@@ -1,7 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Card, Icon } from '../components/common/UI';
-import DataRain from '@/components/ui/data-rain';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
@@ -26,13 +25,8 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-surface flex items-center justify-center p-4">
-      <DataRain
-        fullscreen
-        flowSpeed={0.35}
-        palette={{ calm: '#1D63FF', mid: '#3B82F6', hot: '#0E3B9E' }}
-      />
-      <Card className="relative z-10 w-full max-w-md space-y-6">
+    <div className="min-h-screen bg-surface flex items-center justify-center p-4">
+      <Card className="w-full max-w-md space-y-6">
         <div className="space-y-1 text-center">
           <Link to="/" className="inline-flex items-center gap-2 font-headline font-bold text-xl text-text-main">
             <span className="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center text-sm font-extrabold">

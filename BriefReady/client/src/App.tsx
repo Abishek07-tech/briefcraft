@@ -16,6 +16,7 @@ import { DeliverablesChecklistPage } from './pages/DeliverablesChecklistPage';
 import { DependenciesPage } from './pages/DependenciesPage';
 import { EditableBriefPage } from './pages/EditableBriefPage';
 import { LandingPage } from './pages/LandingPage';
+import { LanguageBridgePage } from './pages/LanguageBridgePage';
 import { LoginPage } from './pages/LoginPage';
 import { ProjectUpdatesPage } from './pages/ProjectUpdatesPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -63,6 +64,7 @@ export function App() {
             <Route path="/briefs/:id/dependencies" element={<DependenciesPage />} />
             <Route path="/briefs/:id/changes" element={<ChangeImpactPage />} />
             <Route path="/projects/:id/updates" element={<ProjectUpdatesPage />} />
+            <Route path="/briefs/:id/language-bridge" element={<LanguageBridgePage />} />
             <Route path="/briefs" element={<SavedBriefsPage />} />
             <Route path="/reviews" element={<ClientReviewsListPage />} />
             <Route path="/settings/profile" element={<UserProfilePage />} />

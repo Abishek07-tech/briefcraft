@@ -6,6 +6,7 @@ import { errorHandler, notFoundHandler } from './middleware/error.middleware';
 import analysisRoutes from './routes/analysis.routes';
 import clientRoutes from './routes/client.routes';
 import projectRoutes from './routes/project.routes';
+import translationRoutes from './routes/translation.routes';
 
 const app = express();
 
@@ -43,6 +44,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
 app.use('/api/analysis', analysisLimiter, analysisRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/client', clientRoutes);
+app.use('/api/translations', analysisLimiter, translationRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

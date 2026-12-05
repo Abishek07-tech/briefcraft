@@ -33,6 +33,7 @@ export function AppShell() {
         { to: `/briefs/${id}/dependencies`, label: 'Dependencies', icon: 'account_tree' },
         { to: `/briefs/${id}/changes`, label: 'Changes', icon: 'difference' },
         { to: `/projects/${id}/updates`, label: 'Updates', icon: 'update' },
+        { to: `/briefs/${id}/language-bridge`, label: 'Language Bridge', icon: 'translate' },
       ]
     : [];
 
