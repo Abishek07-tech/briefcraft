@@ -19,9 +19,13 @@ export function RegisterPage() {
       showToast('Please fill all fields (password min 6 chars).', 'error');
       return;
     }
-    register(name.trim(), email.trim(), role);
-    showToast('Account created! Welcome to BriefCraft AI.', 'success');
-    navigate('/dashboard');
+    try {
+      register(name.trim(), email.trim(), password, role);
+      showToast('Account created! Welcome to BriefCraft AI.', 'success');
+      navigate('/dashboard');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Registration failed.', 'error');
+    }
   };
 
   return (

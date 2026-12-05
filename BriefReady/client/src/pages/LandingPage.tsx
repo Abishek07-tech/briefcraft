@@ -12,20 +12,6 @@ export function LandingPage() {
             </div>
             <span className="font-headline font-bold text-lg">BriefCraft AI</span>
           </div>
-          <div className="flex items-center gap-3">
-            <Link
-              to="/login"
-              className="px-4 py-2 rounded-lg text-sm font-semibold text-text-secondary hover:text-text-main"
-            >
-              Sign in
-            </Link>
-            <Link
-              to="/register"
-              className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors"
-            >
-              Get Started
-            </Link>
-          </div>
         </div>
       </header>
 
@@ -47,14 +33,14 @@ export function LandingPage() {
               to="/register"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-white font-semibold hover:bg-primary-hover transition-colors"
             >
-              <Icon name="rocket_launch" className="text-lg" />
-              <span>Analyze Your First Request</span>
+              <Icon name="person_add" className="text-lg" />
+              <span>Create Account</span>
             </Link>
             <Link
               to="/login"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-surface-card border border-outline-subtle text-text-main font-semibold hover:bg-surface-subtle transition-colors"
             >
-              <span>Open Workspace</span>
+              <span>Sign In</span>
             </Link>
           </div>
         </section>

@@ -17,9 +17,13 @@ export function LoginPage() {
       showToast('Please enter your email and password.', 'error');
       return;
     }
-    login(email.trim());
-    showToast('Signed in successfully.', 'success');
-    navigate('/dashboard');
+    try {
+      login(email.trim(), password);
+      showToast('Signed in successfully.', 'success');
+      navigate('/dashboard');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Sign in failed.', 'error');
+    }
   };
 
   return (
