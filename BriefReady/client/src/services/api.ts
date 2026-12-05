@@ -11,7 +11,7 @@ const API_BASE_URL =
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+  const timeoutId = window.setTimeout(() => controller.abort(), 60000);
 
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
