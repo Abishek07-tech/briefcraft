@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Button, Card, EmptyState, Icon, LoadingState } from '../components/common/UI';
+import { Badge, Card } from '../components/common/UI';
 import { getProjects } from '../services/api';
 import { Project } from '../types/brief';
 
 export function ClientReviewsListPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const load = () => {
     setLoading(true);
-    setError(null);
     getProjects({ limit: 50 })
       .then((all) =>
         setProjects(
@@ -20,9 +18,7 @@ export function ClientReviewsListPage() {
           )
         )
       )
-      .catch((err) =>
-        setError(err instanceof Error ? err.message : 'Failed to load reviews')
-      )
+      .catch(() => setProjects([]))
       .finally(() => setLoading(false));
   };
 
@@ -39,27 +35,7 @@ export function ClientReviewsListPage() {
         </p>
       </div>
 
-      {loading ? (
-        <LoadingState label="Loading client reviews..." />
-      ) : error ? (
-        <EmptyState
-          icon="cloud_off"
-          title="Could not load client reviews"
-          description={error}
-          action={
-            <Button type="button" onClick={load}>
-              <Icon name="refresh" className="text-base" />
-              <span>Retry</span>
-            </Button>
-          }
-        />
-      ) : projects.length === 0 ? (
-        <EmptyState
-          icon="fact_check"
-          title="No shared reviews yet"
-          description="Open any brief's Approval Gate to generate a client review link."
-        />
-      ) : (
+      {!loading && projects.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {projects.map((p) => (
             <Link key={p._id} to={`/briefs/${p._id}/approval`}>

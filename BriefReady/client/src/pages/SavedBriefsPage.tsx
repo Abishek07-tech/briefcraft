@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Button, Card, EmptyState, Icon, LoadingState } from '../components/common/UI';
+import { Badge, Button, Card, Icon } from '../components/common/UI';
 import { useToast } from '../context/ToastContext';
 import { deleteProject, getProjects } from '../services/api';
 import { Project } from '../types/brief';
@@ -8,17 +8,13 @@ import { Project } from '../types/brief';
 export function SavedBriefsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const { showToast } = useToast();
 
   const load = () => {
     setLoading(true);
-    setError(null);
     getProjects({ limit: 50 })
       .then((data) => setProjects(Array.isArray(data) ? data : []))
-      .catch((err) =>
-        setError(err instanceof Error ? err.message : 'Failed to load briefs')
-      )
+      .catch(() => setProjects([]))
       .finally(() => setLoading(false));
   };
 
@@ -55,27 +51,7 @@ export function SavedBriefsPage() {
         </Link>
       </div>
 
-      {loading ? (
-        <LoadingState label="Loading saved briefs..." />
-      ) : error ? (
-        <EmptyState
-          icon="cloud_off"
-          title="Could not load saved briefs"
-          description={error}
-          action={
-            <Button type="button" onClick={load}>
-              <Icon name="refresh" className="text-base" />
-              <span>Retry</span>
-            </Button>
-          }
-        />
-      ) : projects.length === 0 ? (
-        <EmptyState
-          icon="folder_open"
-          title="No saved briefs"
-          description="Create a new brief to see it listed here."
-        />
-      ) : (
+      {!loading && projects.length > 0 && (
         <Card className="p-0 overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
