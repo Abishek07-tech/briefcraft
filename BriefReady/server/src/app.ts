@@ -1,18 +1,36 @@
 import cors from 'cors';
 import express, { Request, Response } from 'express';
+import rateLimit from 'express-rate-limit';
+import helmet from 'helmet';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware';
+import analysisRoutes from './routes/analysis.routes';
+import clientRoutes from './routes/client.routes';
+import projectRoutes from './routes/project.routes';
 
 const app = express();
 
 const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
 
+app.use(helmet());
 app.use(
   cors({
     origin: clientUrl,
     credentials: true,
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
+
+const analysisLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many analysis requests, please try again later.',
+    error: { code: 'RATE_LIMIT_EXCEEDED' },
+  },
+});
 
 app.get('/api/health', (_req: Request, res: Response) => {
   res.status(200).json({
@@ -22,8 +40,11 @@ app.get('/api/health', (_req: Request, res: Response) => {
   });
 });
 
+app.use('/api/analysis', analysisLimiter, analysisRoutes);
+app.use('/api/projects', projectRoutes);
+app.use('/api/client', clientRoutes);
+
 app.use(notFoundHandler);
 app.use(errorHandler);
 
 export default app;
-

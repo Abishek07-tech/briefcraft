@@ -43,6 +43,8 @@ export interface IProject extends Document {
   analysis: IProjectAnalysis;
   brief: IProjectBrief;
   shareToken?: string;
+  shareTokenExpiresAt?: Date | null;
+  shareTokenRevoked?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -120,6 +122,14 @@ const ProjectSchema = new Schema<IProject>(
       unique: true,
       sparse: true,
       trim: true,
+    },
+    shareTokenExpiresAt: {
+      type: Date,
+      default: null,
+    },
+    shareTokenRevoked: {
+      type: Boolean,
+      default: false,
     },
   },
   {
