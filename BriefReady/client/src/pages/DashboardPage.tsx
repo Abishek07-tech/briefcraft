@@ -1,27 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Button, Card, EmptyState, Icon } from '../components/common/UI';
+import { Badge, Button, Card, Icon } from '../components/common/UI';
 import { getProjects } from '../services/api';
 import { Project } from '../types/brief';
 
 export function DashboardPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
   const loadProjects = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
       const data = await getProjects({ limit: 50 });
       setProjects(Array.isArray(data) ? data : []);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to load your briefs. Please try again.'
-      );
+    } catch {
+      setProjects([]);
     } finally {
       setLoading(false);
     }
@@ -78,19 +72,7 @@ export function DashboardPage() {
         </Card>
       </div>
 
-      {error ? (
-        <EmptyState
-          icon="cloud_off"
-          title="Could not load your briefs"
-          description={error}
-          action={
-            <Button type="button" onClick={() => void loadProjects()}>
-              <Icon name="refresh" className="text-base" />
-              <span>Retry</span>
-            </Button>
-          }
-        />
-      ) : !loading && projects.length > 0 ? (
+      {!loading && projects.length > 0 && (
         <>
           <div className="relative max-w-sm">
             <Icon
@@ -144,7 +126,7 @@ export function DashboardPage() {
             </div>
           )}
         </>
-      ) : null}
+      )}
     </div>
   );
 }

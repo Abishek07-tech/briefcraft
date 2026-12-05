@@ -146,15 +146,6 @@ export function AppShell() {
               PRECISION AGREEMENT SYSTEM
             </span>
           </div>
-          <div className="flex items-center gap-3">
-            <Link
-              to="/briefs/new"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors"
-            >
-              <Icon name="add" className="text-base" />
-              <span>New Brief</span>
-            </Link>
-          </div>
         </header>
 
         {isBriefWorkspace && (
