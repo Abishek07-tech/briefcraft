@@ -8,6 +8,7 @@ export function DashboardPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'analyzed' | 'shared' | 'confirmed'>('all');
 
   const loadProjects = useCallback(async () => {
     setLoading(true);
@@ -25,9 +26,11 @@ export function DashboardPage() {
     void loadProjects();
   }, [loadProjects]);
 
-  const filtered = projects.filter((p) =>
-    p.title.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = projects.filter((p) => {
+    const matchesSearch = p.title.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
 
   const analyzedCount = projects.filter((p) => p.status !== 'draft').length;
   const sharedCount = projects.filter((p) => p.status === 'shared').length;
@@ -74,18 +77,36 @@ export function DashboardPage() {
 
       {!loading && projects.length > 0 && (
         <>
-          <div className="relative max-w-sm">
-            <Icon
-              name="search"
-              className="text-text-muted text-lg absolute left-3 top-1/2 -translate-y-1/2"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search briefs..."
-              className="w-full rounded-lg border border-outline-subtle bg-surface-card pl-10 pr-3.5 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none"
-            />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="relative max-w-sm w-full">
+              <Icon
+                name="search"
+                className="text-text-muted text-lg absolute left-3 top-1/2 -translate-y-1/2"
+              />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search briefs..."
+                className="w-full rounded-lg border border-outline-subtle bg-surface-card pl-10 pr-3.5 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none"
+              />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(['all', 'analyzed', 'shared', 'confirmed'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setStatusFilter(tab)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize cursor-pointer transition-colors ${
+                    statusFilter === tab
+                      ? 'bg-primary text-white'
+                      : 'bg-surface-card border border-outline-subtle text-text-secondary hover:bg-surface-subtle'
+                  }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
           </div>
 
           {filtered.length > 0 && (

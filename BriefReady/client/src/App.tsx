@@ -4,24 +4,18 @@ import { AppShell } from './components/layout/AppShell';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { AnalysisWorkspacePage } from './pages/AnalysisWorkspacePage';
-import { ApplicationSettingsPage } from './pages/ApplicationSettingsPage';
 import { ApprovedStartGatePage } from './pages/ApprovedStartGatePage';
-import { ChangeImpactPage } from './pages/ChangeImpactPage';
 import { ClientQuestionsPage } from './pages/ClientQuestionsPage';
 import { ClientReviewPage } from './pages/ClientReviewPage';
-import { ClientReviewsListPage } from './pages/ClientReviewsListPage';
 import { CreateBriefPage } from './pages/CreateBriefPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DeliverablesChecklistPage } from './pages/DeliverablesChecklistPage';
-import { DependenciesPage } from './pages/DependenciesPage';
 import { EditableBriefPage } from './pages/EditableBriefPage';
 import { LandingPage } from './pages/LandingPage';
 import { LanguageBridgePage } from './pages/LanguageBridgePage';
 import { LoginPage } from './pages/LoginPage';
-import { ProjectUpdatesPage } from './pages/ProjectUpdatesPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { RequirementsReviewPage } from './pages/RequirementsReviewPage';
-import { SavedBriefsPage } from './pages/SavedBriefsPage';
 import { UserProfilePage } from './pages/UserProfilePage';
 import { WrongGuessCostPage } from './pages/WrongGuessCostPage';
 
@@ -61,14 +55,8 @@ export function App() {
             <Route path="/briefs/:id/questions" element={<ClientQuestionsPage />} />
             <Route path="/briefs/:id/risks" element={<WrongGuessCostPage />} />
             <Route path="/briefs/:id/approval" element={<ApprovedStartGatePage />} />
-            <Route path="/briefs/:id/dependencies" element={<DependenciesPage />} />
-            <Route path="/briefs/:id/changes" element={<ChangeImpactPage />} />
-            <Route path="/projects/:id/updates" element={<ProjectUpdatesPage />} />
             <Route path="/briefs/:id/language-bridge" element={<LanguageBridgePage />} />
-            <Route path="/briefs" element={<SavedBriefsPage />} />
-            <Route path="/reviews" element={<ClientReviewsListPage />} />
             <Route path="/settings/profile" element={<UserProfilePage />} />
-            <Route path="/settings" element={<ApplicationSettingsPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

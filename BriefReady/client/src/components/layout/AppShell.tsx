@@ -6,10 +6,7 @@ import { Icon } from '../common/UI';
 const MAIN_NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
   { to: '/briefs/new', label: 'Create New Brief', icon: 'add_circle' },
-  { to: '/briefs', label: 'Saved Briefs', icon: 'folder_open' },
-  { to: '/reviews', label: 'Client Reviews', icon: 'fact_check' },
   { to: '/settings/profile', label: 'Profile', icon: 'person' },
-  { to: '/settings', label: 'Settings', icon: 'settings' },
 ];
 
 export function AppShell() {
@@ -30,9 +27,6 @@ export function AppShell() {
         { to: `/briefs/${id}/questions`, label: 'Questions', icon: 'help' },
         { to: `/briefs/${id}/risks`, label: 'Wrong-Guess Cost', icon: 'warning' },
         { to: `/briefs/${id}/approval`, label: 'Approval Gate', icon: 'lock_open' },
-        { to: `/briefs/${id}/dependencies`, label: 'Dependencies', icon: 'account_tree' },
-        { to: `/briefs/${id}/changes`, label: 'Changes', icon: 'difference' },
-        { to: `/projects/${id}/updates`, label: 'Updates', icon: 'update' },
         { to: `/briefs/${id}/language-bridge`, label: 'Language Bridge', icon: 'translate' },
       ]
     : [];

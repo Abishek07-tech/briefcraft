@@ -42,36 +42,3 @@
   line-height: 1;
   user-select: none;
 }
-
-:root {
-  --dr-calm: #1D63FF;
-  --dr-mid: #3B82F6;
-  --dr-hot: #0E3B9E;
-  --dr-core: #1D63FF;
-}
-
-.dr-root {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.dr-root--contained {
-  position: absolute;
-}
-
-.dr-bloom,
-.dr-main {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.dr-bloom {
-  filter: blur(8px);
-  opacity: 0.25;
-}
