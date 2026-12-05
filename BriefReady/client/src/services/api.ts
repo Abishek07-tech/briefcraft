@@ -10,28 +10,41 @@ const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options?.headers ?? {}),
-    },
-    ...options,
-  });
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
-  const payload = (await response.json().catch(() => ({}))) as {
-    success?: boolean;
-    message?: string;
-    data?: T;
-    pagination?: unknown;
-  };
+  try {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options?.headers ?? {}),
+      },
+      signal: controller.signal,
+      ...options,
+    });
 
-  if (!response.ok) {
-    throw new Error(
-      payload.message || `Request failed with status ${response.status}`
-    );
+    const payload = (await response.json().catch(() => ({}))) as {
+      success?: boolean;
+      message?: string;
+      data?: T;
+      pagination?: unknown;
+    };
+
+    if (!response.ok) {
+      throw new Error(
+        payload.message || `Request failed with status ${response.status}`
+      );
+    }
+
+    return (payload.data !== undefined ? payload.data : payload) as T;
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new Error('Request timed out. Please check your connection and try again.');
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timeoutId);
   }
-
-  return (payload.data !== undefined ? payload.data : payload) as T;
 }
 
 export async function checkHealth() {
