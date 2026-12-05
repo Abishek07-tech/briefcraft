@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Card, EmptyState, Icon } from '../components/common/UI';
-import { useAuth } from '../context/AuthContext';
 import { getProjects } from '../services/api';
 import { Project } from '../types/brief';
 
 export function DashboardPage() {
-  const { user } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +43,7 @@ export function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-headline text-2xl font-bold text-text-main">
-            {user?.name ? `Welcome back, ${user.name}` : 'Dashboard'}
+            Dashboard
           </h1>
           <p className="text-sm text-text-secondary">
             Overview of your client requests, AI analyses, and active reviews.
@@ -80,17 +78,7 @@ export function DashboardPage() {
         </Card>
       </div>
 
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[1, 2, 3, 4].map((n) => (
-            <Card key={n} className="space-y-3 animate-pulse">
-              <div className="h-5 w-1/2 bg-outline-subtle rounded" />
-              <div className="h-3 w-full bg-surface rounded" />
-              <div className="h-3 w-2/3 bg-surface rounded" />
-            </Card>
-          ))}
-        </div>
-      ) : error ? (
+      {error ? (
         <EmptyState
           icon="cloud_off"
           title="Could not load your briefs"
@@ -102,53 +90,7 @@ export function DashboardPage() {
             </Button>
           }
         />
-      ) : projects.length === 0 ? (
-        <Card className="p-8 space-y-6 text-center max-w-2xl mx-auto">
-          <div className="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center mx-auto">
-            <Icon name="auto_awesome" className="text-2xl" />
-          </div>
-          <div className="space-y-2">
-            <h2 className="font-headline text-2xl font-bold text-text-main">
-              Welcome to BriefCraft!
-            </h2>
-            <p className="text-sm text-text-secondary leading-relaxed">
-              Your workspace is ready. Create your first brief to start turning
-              unclear client requirements into clear, actionable project agreements.
-            </p>
-          </div>
-          <div>
-            <Link to="/briefs/new">
-              <Button>
-                <Icon name="add" className="text-base" />
-                <span>Create Your First Brief</span>
-              </Button>
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-outline-subtle text-left">
-            <div className="p-3 rounded-lg bg-surface">
-              <span className="text-xs font-mono font-bold text-primary">01</span>
-              <p className="text-xs font-semibold text-text-main mt-1">Create Brief</p>
-              <p className="text-xs text-text-secondary mt-0.5">
-                Paste raw client messages or notes.
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-surface">
-              <span className="text-xs font-mono font-bold text-primary">02</span>
-              <p className="text-xs font-semibold text-text-main mt-1">AI Analysis</p>
-              <p className="text-xs text-text-secondary mt-0.5">
-                Extract confirmed, unclear &amp; missing items.
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-surface">
-              <span className="text-xs font-mono font-bold text-primary">03</span>
-              <p className="text-xs font-semibold text-text-main mt-1">Client Confirmation</p>
-              <p className="text-xs text-text-secondary mt-0.5">
-                Share a secure link to lock scope.
-              </p>
-            </div>
-          </div>
-        </Card>
-      ) : (
+      ) : !loading && projects.length > 0 ? (
         <>
           <div className="relative max-w-sm">
             <Icon
@@ -164,13 +106,7 @@ export function DashboardPage() {
             />
           </div>
 
-          {filtered.length === 0 ? (
-            <EmptyState
-              icon="search_off"
-              title="No matching briefs"
-              description={`No briefs matched "${search}".`}
-            />
-          ) : (
+          {filtered.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filtered.map((project) => (
                 <Link key={project._id} to={`/briefs/${project._id}/analysis`}>
@@ -208,7 +144,7 @@ export function DashboardPage() {
             </div>
           )}
         </>
-      )}
+      ) : null}
     </div>
   );
 }
