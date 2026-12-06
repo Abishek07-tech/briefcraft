@@ -4,13 +4,34 @@ import { Button, Card, Icon } from '../components/common/UI';
 import { useToast } from '../context/ToastContext';
 import { createProject } from '../services/api';
 
-const SAMPLE_REQUEST =
-  'I need a modern, fast e-commerce website for my boutique bakery where customers can browse cakes, customize orders, and pay online. Need it launched ASAP.';
+const SAMPLE_REQUESTS = [
+  {
+    title: 'Boutique Bakery E-Commerce',
+    text: 'I need a modern, fast e-commerce website for my boutique bakery where customers can browse cakes, customize orders, and pay online. Need it launched ASAP.',
+  },
+  {
+    title: 'Restaurant Online Ordering',
+    text: 'I need an attractive website for my restaurant where customers can view our daily menu, order food online, and book tables.',
+  },
+  {
+    title: 'SaaS Analytics Dashboard',
+    text: 'Build a user-friendly analytics dashboard with team login, role permissions, and weekly PDF reports. It should be scalable and secure.',
+  },
+  {
+    title: 'Fitness Studio Booking App',
+    text: 'We want a mobile-friendly booking site for our yoga and fitness classes with membership plans, trainer profiles, and automated reminders.',
+  },
+  {
+    title: 'Real Estate Property Portal',
+    text: 'Create a professional property listing website with map search, saved favorites, and agent contact forms. Needs to load super fast.',
+  },
+];
 
 export function CreateBriefPage() {
   const [title, setTitle] = useState('');
   const [originalText, setOriginalText] = useState('');
   const [description, setDescription] = useState('');
+  const [sampleIndex, setSampleIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const submittingRef = useRef(false);
@@ -86,8 +107,10 @@ export function CreateBriefPage() {
               <button
                 type="button"
                 onClick={() => {
-                  if (!title) setTitle('Boutique Bakery Website');
-                  setOriginalText(SAMPLE_REQUEST);
+                  const sample = SAMPLE_REQUESTS[sampleIndex % SAMPLE_REQUESTS.length];
+                  setTitle(sample.title);
+                  setOriginalText(sample.text);
+                  setSampleIndex((prev) => prev + 1);
                 }}
                 className="text-xs font-semibold text-primary hover:underline cursor-pointer"
               >

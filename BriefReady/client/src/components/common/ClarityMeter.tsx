@@ -62,3 +62,4 @@ export function ClarityMeter({ result }: { result: ClarityScoreResult }) {
     </Card>
   );
 }
+
