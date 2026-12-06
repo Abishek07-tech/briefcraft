@@ -175,6 +175,14 @@ export function ApprovedStartGatePage() {
           )}
           <Button
             type="button"
+            variant="secondary"
+            onClick={() => window.print()}
+          >
+            <Icon name="picture_as_pdf" className="text-base" />
+            <span>Export Signed Brief (PDF)</span>
+          </Button>
+          <Button
+            type="button"
             disabled={!clarity.isReadyToStart}
             onClick={() =>
               showToast('Project cleared! Clarity gate passed (85%+).', 'success')

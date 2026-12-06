@@ -143,7 +143,7 @@ export function AppShell() {
         </header>
 
         {isBriefWorkspace && (
-          <div className="bg-surface-card border-b border-outline-subtle px-4 lg:px-8 overflow-x-auto">
+          <div className="print:hidden bg-surface-card border-b border-outline-subtle px-4 lg:px-8 overflow-x-auto">
             <div className="flex items-center gap-1 py-2 min-w-max">
               {BRIEF_TABS.map((tab) => (
                 <NavLink
