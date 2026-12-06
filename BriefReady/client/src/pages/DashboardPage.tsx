@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Badge, Button, Card, Icon } from '../components/common/UI';
 import { getProjects } from '../services/api';
 import { Project } from '../types/brief';
+import { calculateClarityScore } from '../utils/clarityScore';
 
 export function DashboardPage() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -136,7 +137,12 @@ export function DashboardPage() {
                       </Badge>
                     </div>
                     <div className="flex items-center justify-between text-xs text-text-muted pt-3 border-t border-outline-subtle">
-                      <span>{project.analysis?.points?.length ?? 0} requirements</span>
+                      <span>
+                        {project.analysis?.points?.length ?? 0} reqs ·{' '}
+                        <strong className="text-text-main">
+                          {calculateClarityScore(project).score}% clarity
+                        </strong>
+                      </span>
                       <span className="font-mono">
                         {new Date(project.createdAt).toLocaleDateString()}
                       </span>

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { ClarityMeter } from '../components/common/ClarityMeter';
 import { Badge, Button, Card, EmptyState, Icon, LoadingState } from '../components/common/UI';
 import { useToast } from '../context/ToastContext';
 import { useProject } from '../hooks/useProject';
 import { createShareToken, getClientAnswers, revokeShareToken } from '../services/api';
 import { ClientAnswer } from '../types/brief';
+import { calculateClarityScore } from '../utils/clarityScore';
 
 export function ApprovedStartGatePage() {
   const { id } = useParams<{ id: string }>();
@@ -47,6 +49,7 @@ export function ApprovedStartGatePage() {
   const changesCount = points.filter((p) => p.clientStatus === 'Changes Requested').length;
   const rejectedCount = points.filter((p) => p.clientStatus === 'Rejected').length;
   const activity = project.activityLog ?? [];
+  const clarity = calculateClarityScore(project, answers.length);
 
   const handleGenerate = async () => {
     if (!id) return;
@@ -94,6 +97,8 @@ export function ApprovedStartGatePage() {
           {project.reviewStatus || project.status}
         </Badge>
       </div>
+
+      <ClarityMeter result={clarity} />
 
       {/* Client Review Overview */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -168,6 +173,20 @@ export function ApprovedStartGatePage() {
               <span>Revoke Link</span>
             </Button>
           )}
+          <Button
+            type="button"
+            disabled={!clarity.isReadyToStart}
+            onClick={() =>
+              showToast('Project cleared! Clarity gate passed (85%+).', 'success')
+            }
+          >
+            <Icon name={clarity.isReadyToStart ? 'rocket_launch' : 'lock'} className="text-base" />
+            <span>
+              {clarity.isReadyToStart
+                ? 'Start Project'
+                : `Start Locked (${clarity.score}% / 85%)`}
+            </span>
+          </Button>
         </div>
       </Card>
 

@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
+import { ClarityMeter } from '../components/common/ClarityMeter';
 import { Badge, Button, Card, EmptyState, Icon, LoadingState } from '../components/common/UI';
 import { useProject } from '../hooks/useProject';
+import { calculateClarityScore } from '../utils/clarityScore';
 
 export function AnalysisWorkspacePage() {
   const { id } = useParams<{ id: string }>();
@@ -27,6 +29,7 @@ export function AnalysisWorkspacePage() {
   const unclear = points.filter((p) => p.label === 'Unclear');
   const missing = points.filter((p) => p.label === 'Missing');
   const vagueWords = project.analysis?.vagueWords ?? [];
+  const clarity = calculateClarityScore(project);
 
   return (
     <div className="space-y-6">
@@ -46,6 +49,8 @@ export function AnalysisWorkspacePage() {
           </Button>
         </Link>
       </div>
+
+      <ClarityMeter result={clarity} />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="space-y-1">
