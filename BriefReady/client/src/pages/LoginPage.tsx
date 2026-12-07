@@ -7,22 +7,26 @@ import { useToast } from '../context/ToastContext';
 export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) {
       showToast('Please enter your email and password.', 'error');
       return;
     }
+    setSubmitting(true);
     try {
-      login(email.trim(), password);
+      await login(email.trim(), password);
       showToast('Signed in successfully.', 'success');
       navigate('/dashboard');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Sign in failed.', 'error');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -67,9 +71,9 @@ export function LoginPage() {
             />
           </label>
 
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full" disabled={submitting}>
             <Icon name="login" className="text-base" />
-            <span>Sign In</span>
+            <span>{submitting ? 'Signing In...' : 'Sign In'}</span>
           </Button>
         </form>
 

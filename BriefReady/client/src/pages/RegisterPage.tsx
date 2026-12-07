@@ -9,22 +9,26 @@ export function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('Freelancer');
+  const [submitting, setSubmitting] = useState(false);
   const { register } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || password.length < 6) {
       showToast('Please fill all fields (password min 6 chars).', 'error');
       return;
     }
+    setSubmitting(true);
     try {
-      register(name.trim(), email.trim(), password, role);
+      await register(name.trim(), email.trim(), password, role);
       showToast('Account created! Welcome to BriefCraft AI.', 'success');
       navigate('/dashboard');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Registration failed.', 'error');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -95,9 +99,9 @@ export function RegisterPage() {
             />
           </label>
 
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full" disabled={submitting}>
             <Icon name="person_add" className="text-base" />
-            <span>Create Account</span>
+            <span>{submitting ? 'Creating Account...' : 'Create Account'}</span>
           </Button>
         </form>
 

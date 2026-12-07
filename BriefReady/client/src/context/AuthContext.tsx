@@ -1,21 +1,23 @@
 import { createContext, ReactNode, useContext, useState } from 'react';
+import { loginUser, registerUser } from '../services/api';
 import { UserProfile } from '../types/brief';
-
-interface StoredAccount extends UserProfile {
-  password: string;
-}
 
 interface AuthContextValue {
   user: UserProfile | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => void;
-  register: (name: string, email: string, password: string, role?: string) => void;
+  login: (email: string, password: string) => Promise<void>;
+  register: (
+    name: string,
+    email: string,
+    password: string,
+    role?: string
+  ) => Promise<void>;
   logout: () => void;
   updateProfile: (updates: Partial<UserProfile>) => void;
 }
 
 const STORAGE_KEY = 'briefcraft_user';
-const ACCOUNTS_KEY = 'briefcraft_accounts';
+const TOKEN_KEY = 'briefcraft_token';
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -28,77 +30,33 @@ function loadStoredUser(): UserProfile | null {
   }
 }
 
-function loadAccounts(): StoredAccount[] {
-  try {
-    const raw = localStorage.getItem(ACCOUNTS_KEY);
-    return raw ? (JSON.parse(raw) as StoredAccount[]) : [];
-  } catch {
-    return [];
-  }
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(loadStoredUser);
 
-  const persist = (next: UserProfile | null) => {
+  const persist = (next: UserProfile | null, token?: string) => {
     setUser(next);
     if (next) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      if (token) localStorage.setItem(TOKEN_KEY, token);
     } else {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(TOKEN_KEY);
     }
   };
 
-  const login = (email: string, password: string) => {
-    const accounts = loadAccounts();
-    const account = accounts.find(
-      (a) => a.email.toLowerCase() === email.toLowerCase()
-    );
-
-    if (!account) {
-      throw new Error('No account found for this email. Please create an account first.');
-    }
-    if (account.password !== password) {
-      throw new Error('Incorrect password. Please try again.');
-    }
-
-    persist({
-      name: account.name,
-      email: account.email,
-      role: account.role,
-      company: account.company,
-    });
+  const login = async (email: string, password: string) => {
+    const res = await loginUser({ email, password });
+    persist(res.user, res.token);
   };
 
-  const register = (
+  const register = async (
     name: string,
     email: string,
     password: string,
     role = 'Freelancer'
   ) => {
-    const accounts = loadAccounts();
-    const exists = accounts.some(
-      (a) => a.email.toLowerCase() === email.toLowerCase()
-    );
-    if (exists) {
-      throw new Error('An account with this email already exists. Please sign in.');
-    }
-
-    const newAccount: StoredAccount = {
-      name,
-      email,
-      password,
-      role,
-      company: 'Independent Studio',
-    };
-    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify([...accounts, newAccount]));
-
-    persist({
-      name: newAccount.name,
-      email: newAccount.email,
-      role: newAccount.role,
-      company: newAccount.company,
-    });
+    const res = await registerUser({ name, email, password, role });
+    persist(res.user, res.token);
   };
 
   const logout = () => persist(null);

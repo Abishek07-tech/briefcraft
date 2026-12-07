@@ -1,7 +1,12 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Icon } from '../components/common/UI';
+import { checkHealth } from '../services/api';
 
 export function LandingPage() {
+  useEffect(() => {
+    void checkHealth().catch(() => {});
+  }, []);
   return (
     <div className="min-h-screen bg-surface text-text-main flex flex-col">
       <header className="bg-surface-card border-b border-outline-subtle">

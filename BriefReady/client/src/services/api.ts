@@ -4,6 +4,7 @@ import {
   Project,
   PublicProjectView,
   RiskItem,
+  UserProfile,
 } from '../types/brief';
 
 const API_BASE_URL =
@@ -13,10 +14,13 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), 120000);
 
+  const token = localStorage.getItem('briefcraft_token');
+
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       headers: {
         'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options?.headers ?? {}),
       },
       signal: controller.signal,
@@ -51,6 +55,28 @@ export async function checkHealth() {
   return request<{ status: string; message: string; timestamp: string }>(
     '/api/health'
   );
+}
+
+export async function registerUser(input: {
+  name: string;
+  email: string;
+  password: string;
+  role?: string;
+}): Promise<{ token: string; user: UserProfile }> {
+  return request<{ token: string; user: UserProfile }>('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function loginUser(input: {
+  email: string;
+  password: string;
+}): Promise<{ token: string; user: UserProfile }> {
+  return request<{ token: string; user: UserProfile }>('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
 }
 
 export async function analyzeText(originalText: string) {

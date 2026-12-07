@@ -1,9 +1,11 @@
+import compression from 'compression';
 import cors from 'cors';
 import express, { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware';
 import analysisRoutes from './routes/analysis.routes';
+import authRoutes from './routes/auth.routes';
 import clientRoutes from './routes/client.routes';
 import projectRoutes from './routes/project.routes';
 import translationRoutes from './routes/translation.routes';
@@ -13,6 +15,7 @@ const app = express();
 const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
 
 app.use(helmet());
+app.use(compression());
 app.use(
   cors({
     origin: clientUrl,
@@ -41,6 +44,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
   });
 });
 
+app.use('/api/auth', authRoutes);
 app.use('/api/analysis', analysisLimiter, analysisRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/client', clientRoutes);
