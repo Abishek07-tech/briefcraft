@@ -60,3 +60,18 @@
     background: #ffffff !important;
   }
 }
+
+html.dark {
+  --color-surface: #0B1120;
+  --color-surface-card: #111827;
+  --color-surface-subtle: #1E293B;
+  --color-text-main: #F8FAFC;
+  --color-text-secondary: #94A3B8;
+  --color-text-muted: #64748B;
+  --color-outline: #334155;
+  --color-outline-subtle: #1E293B;
+  --color-primary-container: #1E3A8A;
+  --color-on-primary-container: #DBEAFE;
+  --color-info-container: #1E3A8A;
+  --color-on-info-container: #DBEAFE;
+}

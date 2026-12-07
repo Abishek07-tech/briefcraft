@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Icon } from '../common/UI';
@@ -11,6 +11,12 @@ const MAIN_NAV = [
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [dark, setDark] = useState(() => localStorage.getItem('briefcraft_theme') === 'dark');
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+    localStorage.setItem('briefcraft_theme', dark ? 'dark' : 'light');
+  }, [dark]);
   const { user, logout } = useAuth();
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
@@ -140,6 +146,15 @@ export function AppShell() {
               PRECISION AGREEMENT SYSTEM
             </span>
           </div>
+          <button
+            type="button"
+            onClick={() => setDark((prev) => !prev)}
+            className="p-2 rounded-lg border border-outline-subtle text-text-secondary hover:bg-surface-subtle hover:text-text-main transition-colors cursor-pointer"
+            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={dark ? 'Light mode' : 'Dark mode'}
+          >
+            <Icon name={dark ? 'light_mode' : 'dark_mode'} className="text-xl" />
+          </button>
         </header>
 
         {isBriefWorkspace && (
